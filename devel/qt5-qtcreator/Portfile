@@ -18,9 +18,11 @@ maintainers         {mcalhoun @MarcusCalhoun-Lopez} openmaintainer
 description         Cross-platform integrated development environment (IDE) tailored to the needs of Qt developers.
 long_description    Qt Creator is a cross-platform integrated development environment (IDE) tailored to the needs of Qt developers.
 
-homepage            http://qt-project.org/wiki/Category:Tools::QtCreator
+homepage            https://wiki.qt.io/Category:Tools::QtCreator
 distname            qt-creator-opensource-src-${version}
-master_sites        https://download.qt.io/official_releases/qtcreator/[join [lrange [split ${version} .] 0 1] .]/${version}/
+set qtcreator_path  qtcreator/[join [lrange [split ${version} .] 0 1] .]/${version}
+master_sites        https://download.qt.io/official_releases/${qtcreator_path}/ \
+                    https://download.qt.io/archive/${qtcreator_path}/
 
 checksums           rmd160  76496c85cadec45c4b52e0320d9a780e22394ba2 \
                     sha256  2ce657057b68613f242dfb190165efe4684a9ecf5b3e9c16a978c2d8a4c28fea \
@@ -62,9 +64,13 @@ if { ${subport} eq ${name}  } {
     patchfiles-append      patch-no_qtwebengine.diff
 
     # qtwebengine does not have a universal build
-    variant qtwebengine conflicts universal description {build with QtWebengine support} {
+    variant qtwebengine description {build with QtWebengine support} {
         patchfiles-delete  patch-no_qtwebengine.diff
         qt5.depends_component qtwebengine qtwebchannel
+    }
+
+    if {[variant_exists universal]} {
+        variant qtwebengine conflicts universal {}
     }
 
     destroot {
@@ -144,5 +150,4 @@ subport ${name}-docs {
     }
 }
 
-livecheck.url       https://download.qt.io/official_releases/qtcreator/[join [lrange [split ${version} .] 0 1] .]/
-livecheck.regex     href="(\[a-z0-9.\]+)/"
+livecheck.type      none
